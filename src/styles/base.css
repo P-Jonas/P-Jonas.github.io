@@ -1,0 +1,114 @@
+@font-face {
+  font-family: 'Geist';
+  src: url('../assets/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../assets/fonts/GeistMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: 'Geist Pixel';
+  src: url('../assets/fonts/GeistPixel-Square.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: optional;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  scroll-padding-block: var(--space-6);
+}
+
+body {
+  margin: 0;
+  min-block-size: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--weight-regular) var(--type-body) / var(--leading-body) var(--sans);
+}
+
+:where(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+
+:where(h1, h2, h3) {
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
+  letter-spacing: -0.035em;
+}
+
+h1 {
+  font-size: var(--type-title);
+}
+h2 {
+  font-size: var(--type-heading);
+}
+h3 {
+  font-size: var(--type-subheading);
+}
+
+p {
+  max-inline-size: var(--measure);
+}
+
+strong {
+  font-weight: var(--weight-emphasis);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule-width);
+  text-underline-offset: 0.22em;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius);
+}
+
+::selection {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius);
+}
+
+code {
+  font-family: var(--mono);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme-transition] body {
+    transition:
+      background-color var(--motion-fast) ease,
+      color var(--motion-fast) ease;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}

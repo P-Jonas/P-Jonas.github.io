@@ -1,0 +1,119 @@
+---
+interface Props {
+  label: string;
+  items: readonly { id: string; label: string; nav: string }[];
+  home: boolean;
+}
+
+const { label, items, home } = Astro.props;
+---
+
+<nav aria-label={label} data-section-index={home ? '' : undefined}>
+  <ul role="list">
+    {items.map(({ id, nav }) => (
+      <li>
+        <a tabindex="0" href={`${home ? '' : '/'}#${id}`}>
+          {nav}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  const index = document.querySelector('[data-section-index]');
+  const sections = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-index-section]'),
+  );
+  const links = Array.from(
+    index?.querySelectorAll<HTMLAnchorElement>('a') ?? [],
+  );
+  const footer = document.querySelector('footer');
+  const readingLine = 0.5;
+
+  function syncCurrent() {
+    const boundary = Math.ceil(window.innerHeight * readingLine);
+    const atEnd =
+      footer && footer.getBoundingClientRect().bottom <= window.innerHeight + 2;
+    const section = atEnd
+      ? sections.at(-1)
+      : sections.findLast(
+          (item) => item.getBoundingClientRect().top <= boundary,
+        );
+    for (const link of links) {
+      const current = section && link.hash === `#${section.id}`;
+      if (current && !link.hasAttribute('aria-current'))
+        link.setAttribute('aria-current', 'location');
+      else if (!current && link.hasAttribute('aria-current'))
+        link.removeAttribute('aria-current');
+    }
+  }
+
+  if (index && sections.length) {
+    let observer: IntersectionObserver | undefined;
+    function watchSections() {
+      observer?.disconnect();
+      const height = window.innerHeight;
+      observer = new IntersectionObserver(syncCurrent, {
+        rootMargin: `0px 0px -${height - Math.ceil(height * readingLine)}px 0px`,
+      });
+      for (const section of sections) observer.observe(section);
+    }
+
+    // The initial observer notification arrives after the browser lays out the page.
+    const initialLayout = new IntersectionObserver(() => {
+      initialLayout.disconnect();
+      if (footer)
+        new IntersectionObserver(syncCurrent, {
+          threshold: 1,
+          rootMargin: '0px 0px 2px 0px',
+        }).observe(footer);
+      window.addEventListener('resize', watchSections);
+      watchSections();
+    });
+    initialLayout.observe(index);
+  }
+</script>
+
+<style>
+  ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-block-size: 2rem;
+    padding-block: var(--space-1);
+    color: var(--ink-muted);
+    font-size: var(--type-small);
+    text-decoration: none;
+    border-block-end: 2px solid transparent;
+  }
+
+  a:is(:hover, [aria-current]) {
+    color: var(--accent);
+  }
+  a[aria-current] {
+    border-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a {
+      transition:
+        color var(--motion-fast) ease,
+        border-color var(--motion-fast) ease;
+    }
+  }
+
+  @media (forced-colors: active) {
+    a[aria-current] {
+      border-color: Highlight;
+    }
+  }
+</style>

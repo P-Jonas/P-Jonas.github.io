@@ -1,0 +1,48 @@
+---
+import { colorTokens } from '../styles/contrast.mjs';
+import css from '../styles/tokens.css?raw';
+
+const tokens = colorTokens(css);
+---
+
+<meta name="color-scheme" content="light dark" />
+<meta
+  name="theme-color"
+  media="(prefers-color-scheme: light)"
+  content={tokens.get('light-paper')}
+  data-theme-tint="light"
+/>
+<meta
+  name="theme-color"
+  media="(prefers-color-scheme: dark)"
+  content={tokens.get('dark-paper')}
+  data-theme-tint="dark"
+/>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const tints = [...document.querySelectorAll('[data-theme-tint]')];
+    const colors = new Map(
+      tints.map((meta) => [meta.dataset.themeTint, meta.content]),
+    );
+    let preference;
+    try {
+      preference = localStorage.getItem('pj-theme');
+    } catch {
+      // The system preference is also available without browser storage.
+    }
+    const apply = (value) => {
+      const choice = value === 'light' || value === 'dark' ? value : 'system';
+      root.dataset.theme = choice;
+      for (const meta of tints) {
+        meta.content = colors.get(
+          choice === 'system' ? meta.dataset.themeTint : choice,
+        );
+      }
+    };
+    apply(preference);
+    document.addEventListener('portfolio:theme', (event) =>
+      apply(event.detail),
+    );
+  })();
+</script>

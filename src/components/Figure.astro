@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  caption: string;
+  syntheticLabel?: string;
+}
+
+const { image, alt, caption, syntheticLabel } = Astro.props;
+const outputWidth = Math.min(image.width, 1440);
+const responsive =
+  image.format === 'svg'
+    ? {}
+    : {
+        widths: [...new Set([360, 720, outputWidth])].filter(
+          (width) => width <= outputWidth,
+        ),
+        sizes:
+          '(min-width: 45rem) 40rem, (min-width: 22.5rem) 90vw, calc(100vw - 2.25rem)',
+      };
+---
+
+<figure>
+  <div
+    class="figure-image"
+    style={`aspect-ratio: ${image.width} / ${image.height}; max-inline-size: ${outputWidth}px`}
+  >
+    <Image
+      src={image}
+      alt={alt}
+      width={outputWidth}
+      format={image.format === 'svg' ? 'svg' : 'webp'}
+      loading="lazy"
+      decoding="async"
+      {...responsive}
+    />
+  </div>
+  <figcaption>
+    {syntheticLabel && <strong>{syntheticLabel}. </strong>}
+    {caption}
+  </figcaption>
+</figure>
+
+<style>
+  @media screen {
+    .figure-image {
+      content-visibility: auto;
+    }
+  }
+
+  figcaption {
+    margin-block-start: var(--space-2);
+    color: var(--ink-muted);
+    font-size: var(--type-small);
+  }
+</style>

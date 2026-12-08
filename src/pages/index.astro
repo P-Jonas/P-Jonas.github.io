@@ -1,0 +1,193 @@
+---
+import { getEntry } from 'astro:content';
+import portrait from '../assets/pj-portrait.webp';
+import Contact from '../components/Contact.astro';
+import ExperienceItem from '../components/ExperienceItem.astro';
+import GitHubActivity from '../components/GitHubActivity.astro';
+import Hero from '../components/Hero.astro';
+import ProjectSummary from '../components/ProjectSummary.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import SkillsList from '../components/SkillsList.astro';
+import { readCv } from '../data/cv.mjs';
+import { site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const [featured, about, skills, contact] = site.index.items;
+const cvFile = await readCv('public');
+const cv = cvFile && {
+  href: cvFile.href,
+  label: `${site.contact.cv.label} (${site.contact.cv.kind}, ${cvFile.kilobytes} KB)`,
+};
+const featuredEntry = await getEntry('projects', site.study.slug);
+if (!featuredEntry?.data.homeSummary)
+  throw new Error('The featured project requires a home summary.');
+const { data: study } = featuredEntry;
+const homeSummary = featuredEntry.data.homeSummary;
+const { specification } = site;
+const projectRows = [
+  { label: specification.role, value: homeSummary.role },
+  { label: specification.scope, value: study.scope },
+  { label: specification.stack, value: homeSummary.stack },
+  { label: specification.status, value: study.status },
+];
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: new URL('/', Astro.site).href,
+  jobTitle: site.title,
+  email: site.email,
+  homeLocation: {
+    '@type': 'Place',
+    name: `${site.location.region}, ${site.location.country}`,
+  },
+  sameAs: [site.github.href, site.linkedin.href],
+};
+---
+
+<BaseLayout title={site.name} description={site.description}>
+  <Fragment slot="head">
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(person)}
+    />
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        try {
+          const key = 'pj-home-intro';
+          if (!sessionStorage.getItem(key)) {
+            sessionStorage.setItem(key, 'seen');
+            document.documentElement.dataset.homeIntro = '';
+          }
+        } catch {
+          // The content stays visible when browser storage is unavailable.
+        }
+      }
+    </script>
+  </Fragment>
+  <Hero
+    name={site.name}
+    initials={site.initials}
+    title={site.title}
+    positioning={site.positioning}
+    availability={site.availability}
+    photo={{ ...site.photo, image: portrait }}
+    github={site.github}
+    linkedin={site.linkedin}
+    email={site.email}
+    {cv}
+  />
+  <ProjectSummary
+    id={featured.id}
+    heading={featured.label}
+    title={study.title}
+    rows={projectRows}
+    limits={homeSummary.limitations}
+    limitsLabel={specification.limits}
+    link={{ href: site.study.path, text: site.study.link }}
+    source={{ href: study.repoUrl, text: specification.source }}
+  />
+  <section class="home-section" id={about.id} data-index-section>
+    <SectionTitle label={about.label} number="02" />
+    <div class="about-copy">
+      {site.about.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+    <div class="about-details">
+      <h3>{site.education.label}</h3>
+      <p>
+        {site.education.degree}
+        <br />
+        {site.education.institution}
+        <br />
+        <span class="expected">{site.education.graduation}</span>
+      </p>
+    </div>
+    <div class="about-details" id={site.experience.id}>
+      <h3>{site.experience.label}</h3>
+      <ExperienceItem {...site.experience} />
+    </div>
+  </section>
+  <section class="home-section" id={skills.id} data-index-section>
+    <SectionTitle label={skills.label} number="03" />
+    <SkillsList
+      groups={site.skills.map((group, index) => ({
+        ...group,
+        href:
+          index === 0
+            ? `${site.study.path}#what-i-built-and-tested`
+            : undefined,
+      }))}
+    />
+  </section>
+  <GitHubActivity />
+  <section class="home-section" id={contact.id} data-index-section>
+    <SectionTitle label={contact.label} number="05" />
+    <Contact
+      purpose={site.contact.purpose}
+      github={site.github}
+      linkedin={site.linkedin}
+      email={site.email}
+      {cv}
+    />
+  </section>
+</BaseLayout>
+
+<style>
+  :global(#main-content > .home-section) {
+    margin-block-start: var(--section-space);
+    padding-block-start: var(--space-5);
+    border-block-start: var(--rule-width) solid var(--rule);
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  :global(#main-content > #featured-project) {
+    margin-block-start: 0;
+  }
+
+  .about-copy,
+  .about-details {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .about-details .expected {
+    color: var(--ink-muted);
+    font: var(--type-small) / var(--leading-body) var(--mono);
+  }
+
+  @media screen {
+    :global(#main-content > .home-section:not(#featured-project, #about)) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 12rem;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(:root[data-home-intro] [data-intro-step]) {
+      animation: home-intro var(--intro-time) var(--ease-out) backwards;
+    }
+
+    :global(:root[data-home-intro] [data-intro-step='statement']) {
+      animation-delay: var(--intro-step);
+    }
+
+    :global(:root[data-home-intro] [data-intro-step='visual']) {
+      animation-delay: calc(2 * var(--intro-step));
+    }
+
+    @keyframes home-intro {
+      from {
+        opacity: 0.8;
+        transform: translateY(var(--intro-distance));
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+</style>

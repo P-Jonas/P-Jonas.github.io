@@ -1,0 +1,88 @@
+---
+import SectionTitle from './SectionTitle.astro';
+import SpecBlock from './SpecBlock.astro';
+
+interface Props {
+  id: string;
+  heading: string;
+  title: string;
+  rows: readonly { label: string; value: string }[];
+  limits: string;
+  limitsLabel: string;
+  link: { href: string; text: string };
+  source: { href: string; text: string };
+}
+
+const { id, heading, title, rows, limits, limitsLabel, link, source } =
+  Astro.props;
+---
+
+<section
+  id={id}
+  class="home-section"
+  data-index-section
+  aria-labelledby={`${id}-heading`}
+>
+  <SectionTitle label={heading} number="01" id={`${id}-heading`} />
+  <div class="feature">
+    <h3>{title}</h3>
+    <p class="actions">
+      <a class="case-link" tabindex="0" href={link.href}>
+        {link.text} <span aria-hidden="true">→</span>
+      </a>
+      <a tabindex="0" href={source.href} rel="noopener">
+        {source.text} <span aria-hidden="true">↗</span>
+      </a>
+    </p>
+    <SpecBlock rows={rows} limits={limits} limitsLabel={limitsLabel} />
+  </div>
+</section>
+
+<style>
+  .feature {
+    padding: clamp(1rem, 3vw, 1.75rem);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+
+  h3 {
+    max-inline-size: 33ch;
+    font-size: var(--type-heading);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    margin-block: var(--space-4) var(--space-5);
+    font-size: var(--type-small);
+  }
+
+  .case-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 2.25rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--wash);
+    font-weight: var(--weight-emphasis);
+    text-decoration: none;
+  }
+
+  .case-link span {
+    display: inline-block;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .case-link span {
+      transition: transform var(--motion-fast) var(--ease-out);
+    }
+    .case-link:hover span {
+      transform: translateX(2px);
+    }
+  }
+</style>

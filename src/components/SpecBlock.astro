@@ -1,0 +1,65 @@
+---
+interface Row {
+  label: string;
+  value: string;
+  href?: string;
+}
+
+type Props =
+  | { rows: readonly Row[]; limits: string; limitsLabel: string }
+  | { rows: readonly Row[]; limits?: never; limitsLabel?: never };
+
+const { rows, limits, limitsLabel } = Astro.props;
+---
+
+<dl>
+  {rows.map(({ label, value, href }) => (
+    <div>
+      <dt>{label}</dt>
+      <dd>
+        {href ? (
+          <a tabindex="0" href={href} rel="noopener">
+            {value}
+          </a>
+        ) : (
+          value
+        )}
+      </dd>
+    </div>
+  ))}
+  {limits && (
+    <div>
+      <dt>{limitsLabel}</dt>
+      <dd>{limits}</dd>
+    </div>
+  )}
+  <slot />
+</dl>
+
+<style>
+  dl > :global(div) {
+    display: grid;
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-2);
+    border-block-start: var(--rule-width) solid var(--rule);
+  }
+
+  dl > :global(div:last-child) {
+    border-block-end: var(--rule-width) solid var(--rule);
+  }
+
+  dl :global(dt) {
+    color: var(--ink-muted);
+    font: var(--type-small) / var(--leading-body) var(--mono);
+  }
+
+  dl :global(dd) {
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 30em) {
+    dl > :global(div) {
+      grid-template-columns: minmax(7ch, 1fr) 4fr;
+    }
+  }
+</style>

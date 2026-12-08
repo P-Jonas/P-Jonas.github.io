@@ -1,0 +1,114 @@
+---
+import specimen from '../assets/figure-sample.svg';
+import Figure from '../components/Figure.astro';
+import Prose from '../components/Prose.astro';
+import SpecBlock from '../components/SpecBlock.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { colorTokens, contrast } from '../styles/contrast.mjs';
+import css from '../styles/tokens.css?raw';
+
+const tokens = colorTokens(css);
+const colors = Array.from(colorTokens(css), ([name, value]) => ({
+  name,
+  value,
+  ratio: contrast(
+    value,
+    tokens.get(name.startsWith('light-') ? 'light-paper' : 'dark-paper'),
+  ).toFixed(2),
+}));
+---
+
+<BaseLayout
+  title="Style guide"
+  description="Development type and component specimens."
+>
+  <Prose>
+    <h1>Style guide</h1>
+    <p>Geist body text in a compact reading column.</p>
+    <h2>Typography</h2>
+    <p class="display">Prince Jonas Nalog</p>
+    <h3>Section and paragraph text</h3>
+    <p>
+      <strong>Emphasized text</strong>
+    </p>
+    <p>
+      <code>npm run build</code>
+    </p>
+    <h2>Color and contrast</h2>
+    <table>
+      <caption>Color tokens against paper</caption>
+      <thead>
+        <tr>
+          <th scope="col">Token</th>
+          <th scope="col">Value</th>
+          <th scope="col">Contrast</th>
+        </tr>
+      </thead>
+      <tbody>
+        {colors.map(({ name, value, ratio }) => (
+          <tr>
+            <th scope="row">
+              <code>--{name}</code>
+            </th>
+            <td>
+              <code>{value}</code>
+            </td>
+            <td>{ratio}:1</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <h2 id="link-and-focus">Link and focus</h2>
+    <p>
+      <a tabindex="0" href="#figure">
+        Jump to the figure specimen
+      </a>
+      .
+    </p>
+    <h2>Specification</h2>
+    <SpecBlock
+      rows={[
+        { label: 'Scope', value: 'Component specimen' },
+        { label: 'Status', value: 'Development only' },
+      ]}
+      limits="This route exists only in the development server."
+      limitsLabel="Limits"
+    />
+    <h2 id="figure">Figure</h2>
+    <Figure
+      image={specimen}
+      alt="A simple figure with a framed heading and three horizontal example rows"
+      caption="An example figure and caption."
+      syntheticLabel="Synthetic data"
+    />
+  </Prose>
+</BaseLayout>
+
+<style>
+  .display {
+    font-size: var(--type-display);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-heading);
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: var(--type-small);
+  }
+
+  caption,
+  th,
+  td {
+    text-align: start;
+    padding-block: var(--space-2);
+    padding-inline-end: var(--space-2);
+  }
+
+  th,
+  td {
+    border-block-end: var(--rule-width) solid var(--rule);
+    overflow-wrap: anywhere;
+  }
+</style>

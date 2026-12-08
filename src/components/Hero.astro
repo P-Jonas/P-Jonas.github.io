@@ -1,0 +1,139 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import ContactLinks from './ContactLinks.astro';
+import HeroField from './HeroField.astro';
+
+interface Props {
+  name: string;
+  initials: string;
+  title: string;
+  positioning: string;
+  availability: string;
+  photo: { image: ImageMetadata; alt: string };
+  github: { label: string; href: string };
+  linkedin: { label: string; href: string };
+  email: string;
+  cv?: { href: string; label: string } | undefined;
+}
+
+const {
+  name,
+  initials,
+  title,
+  positioning,
+  availability,
+  photo,
+  github,
+  linkedin,
+  email,
+  cv,
+} = Astro.props;
+---
+
+<section class="intro" id="intro" aria-labelledby="intro-name">
+  <div class="copy">
+    <div data-intro-step="name">
+      <h1 id="intro-name">{name}</h1>
+      <p class="title">{title}</p>
+    </div>
+    <div class="intro-details" data-intro-step="statement">
+      <p>{positioning}</p>
+      <p class="availability">
+        <span aria-hidden="true"></span>
+        {availability}
+      </p>
+      <div class="links">
+        <ContactLinks {github} {linkedin} {email} {cv} />
+      </div>
+    </div>
+  </div>
+  <div class="intro-visual" data-intro-step="visual">
+    <HeroField {initials}>
+      <Image
+        src={photo.image}
+        alt={photo.alt}
+        width={144}
+        height={144}
+        densities={[1, 2]}
+        format="webp"
+        loading="eager"
+        decoding="async"
+      />
+    </HeroField>
+  </div>
+</section>
+
+<style>
+  .intro {
+    display: grid;
+    align-items: center;
+    gap: var(--space-8) var(--space-12);
+    padding-block: clamp(2.5rem, 6vw, 5rem) var(--section-space);
+  }
+
+  h1 {
+    font-size: var(--type-display);
+    font-weight: var(--weight-heading);
+    letter-spacing: -0.065em;
+    text-wrap: wrap;
+  }
+
+  .title {
+    margin-block-start: var(--space-3);
+    color: var(--accent);
+    font: 400 var(--type-small) / 1.5 var(--mono);
+  }
+
+  .intro-details {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    margin-block-start: var(--space-5);
+  }
+
+  .intro-details > p {
+    max-inline-size: 44ch;
+    color: var(--ink-muted);
+  }
+
+  .intro-visual {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+    min-inline-size: 0;
+  }
+
+  .links {
+    font-size: var(--type-small);
+  }
+
+  .intro-details .availability {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    color: var(--ink);
+    font-size: var(--type-small);
+  }
+
+  .availability span {
+    flex: none;
+    inline-size: var(--space-2);
+    block-size: var(--space-2);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  @media (min-width: 43em) {
+    .intro {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+
+  @media print {
+    .intro {
+      display: block;
+      padding-block: 0;
+    }
+  }
+</style>

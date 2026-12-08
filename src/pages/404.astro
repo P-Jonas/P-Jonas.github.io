@@ -1,0 +1,33 @@
+---
+import { site } from '../data/site';
+import Prose from '../components/Prose.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { title, code, description, homeLink } = site.notFound;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/404.html"
+  noindex
+  preloadMono={false}
+>
+  <Prose>
+    <p class="error-code">{code}</p>
+    <h1>{title}</h1>
+    <p>{description}</p>
+    <p>
+      <a tabindex="0" href="/">
+        {homeLink}
+      </a>
+    </p>
+  </Prose>
+</BaseLayout>
+
+<style>
+  .error-code {
+    color: var(--accent);
+    font: 400 var(--type-display) / 1 var(--pixel);
+  }
+</style>

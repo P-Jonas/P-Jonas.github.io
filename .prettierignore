@@ -1,0 +1,6 @@
+AGENTS.md
+docs/CODEX_PROMPTS.md
+docs/CONTENT_BRIEF.md
+package-lock.json
+.cache/
+public/**/*.png

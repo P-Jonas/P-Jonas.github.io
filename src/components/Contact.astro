@@ -1,0 +1,25 @@
+---
+import ContactLinks from './ContactLinks.astro';
+
+interface Props {
+  purpose: string;
+  github: { label: string; href: string };
+  linkedin: { label: string; href: string };
+  email: string;
+  cv?: { label: string; href: string } | undefined;
+}
+
+const { purpose, github, linkedin, email, cv } = Astro.props;
+---
+
+<div class="details">
+  <p>{purpose}</p>
+  <ContactLinks {github} {linkedin} {email} {cv} />
+</div>
+
+<style>
+  .details {
+    display: grid;
+    gap: var(--space-3);
+  }
+</style>

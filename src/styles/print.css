@@ -1,0 +1,71 @@
+@page {
+  margin: 18mm;
+}
+
+@media print {
+  :root:root {
+    color-scheme: light;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  body {
+    min-block-size: 0;
+    background: Canvas;
+    color: CanvasText;
+    font-size: 11pt;
+  }
+
+  body > header,
+  body > footer,
+  .skip,
+  [data-section-index],
+  .pending-note {
+    display: none;
+  }
+
+  body .container {
+    display: block;
+    inline-size: min(100%, var(--measure));
+    margin-inline: 0;
+    padding-block-start: 0;
+  }
+
+  body main {
+    padding-block-start: 0;
+    --type-display: 30pt;
+    --type-title: 24pt;
+    --type-heading: 17pt;
+    --type-subheading: 13pt;
+    --type-body: 11pt;
+    --type-small: 10pt;
+    --section-space: var(--space-8);
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  tr,
+  figure,
+  dl > div {
+    break-inside: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  main a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  main a[href^='https:']::after {
+    content: ' (' attr(href) ')';
+    font-size: var(--type-small);
+  }
+}

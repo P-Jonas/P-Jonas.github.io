@@ -1,0 +1,111 @@
+---
+import mono from '../assets/fonts/GeistMono-Regular.woff2?url';
+import sans from '../assets/fonts/Geist-Variable.woff2?url';
+import Footer from '../components/Footer.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import ThemeHead from '../components/ThemeHead.astro';
+import { site } from '../data/site';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/utilities.css';
+import '../styles/print.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  preloadMono?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  noindex,
+  preloadMono = true,
+} = Astro.props;
+const canonical = new URL(canonicalPath, Astro.site);
+const social = new URL(site.metadata.imagePath, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeHead />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex,follow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={social.href} />
+    <meta property="og:image:alt" content={site.metadata.imageAlt} />
+    <meta
+      property="og:image:width"
+      content={String(site.metadata.imageWidth)}
+    />
+    <meta
+      property="og:image:height"
+      content={String(site.metadata.imageHeight)}
+    />
+    <meta name="twitter:card" content={site.metadata.twitterCard} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={social.href} />
+    <meta name="twitter:image:alt" content={site.metadata.imageAlt} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href={sans}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    {preloadMono && (
+      <link
+        rel="preload"
+        href={mono}
+        as="font"
+        type="font/woff2"
+        crossorigin="anonymous"
+        fetchpriority="low"
+      />
+    )}
+    <slot name="head" />
+  </head>
+  <body>
+    <a tabindex="0" class="visually-hidden skip" href="#main-content">
+      {site.skipLink}
+    </a>
+    <SiteHeader />
+    <main class="container" id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    z-index: 2;
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--gutter);
+    padding: var(--space-2) var(--space-3);
+    background: var(--paper);
+  }
+
+  main {
+    padding-block-start: var(--space-10);
+    min-inline-size: 0;
+  }
+
+  main:has(> #intro) {
+    padding-block-start: 0;
+  }
+</style>

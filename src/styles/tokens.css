@@ -1,0 +1,88 @@
+:root {
+  color-scheme: light dark;
+  --light-paper: #fafaf9;
+  --light-surface: #ffffff;
+  --light-ink: #171917;
+  --light-muted: #565c57;
+  --light-rule: #dee2dd;
+  --light-control: #848d85;
+  --light-accent: #166337;
+  --light-wash: #edf5ed;
+  --dark-paper: #101210;
+  --dark-surface: #171b17;
+  --dark-ink: #eff2ee;
+  --dark-muted: #acb6ae;
+  --dark-rule: #343b35;
+  --dark-control: #767f77;
+  --dark-accent: #8cdb9f;
+  --dark-wash: #1d3022;
+  --light-heat-1: #b6ddbd;
+  --light-heat-2: #73b381;
+  --light-heat-3: #398353;
+  --light-heat-4: #145c36;
+  --dark-heat-1: #284532;
+  --dark-heat-2: #386c49;
+  --dark-heat-3: #589d68;
+  --dark-heat-4: #91d99e;
+
+  --paper: light-dark(var(--light-paper), var(--dark-paper));
+  --surface: light-dark(var(--light-surface), var(--dark-surface));
+  --ink: light-dark(var(--light-ink), var(--dark-ink));
+  --ink-muted: light-dark(var(--light-muted), var(--dark-muted));
+  --rule: light-dark(var(--light-rule), var(--dark-rule));
+  --control: light-dark(var(--light-control), var(--dark-control));
+  --accent: light-dark(var(--light-accent), var(--dark-accent));
+  --wash: light-dark(var(--light-wash), var(--dark-wash));
+  --heat-0: var(--rule);
+  --heat-1: light-dark(var(--light-heat-1), var(--dark-heat-1));
+  --heat-2: light-dark(var(--light-heat-2), var(--dark-heat-2));
+  --heat-3: light-dark(var(--light-heat-3), var(--dark-heat-3));
+  --heat-4: light-dark(var(--light-heat-4), var(--dark-heat-4));
+
+  --sans: 'Geist', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+  --pixel: 'Geist Pixel', var(--mono);
+  --type-label: 0.6875rem;
+  --type-small: 0.875rem;
+  --type-body: clamp(1rem, 0.98rem + 0.14vw, 1.0625rem);
+  --type-subheading: clamp(1.125rem, 1.06rem + 0.3vw, 1.375rem);
+  --type-heading: clamp(1.5rem, 1.35rem + 0.7vw, 2rem);
+  --type-title: clamp(1.9375rem, 1.65rem + 1.3vw, 2.875rem);
+  --type-display: clamp(2.125rem, 1.85rem + 1.3vw, 3.25rem);
+  --leading-body: 1.62;
+  --leading-heading: 1.13;
+  --weight-regular: 400;
+  --weight-heading: 550;
+  --weight-emphasis: 650;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --gutter: clamp(1.125rem, 5vw, 3rem);
+  --container: 50rem;
+  --measure: min(66ch, 40rem);
+  --section-space: clamp(2.75rem, 6vw, 4.5rem);
+  --rule-width: 1px;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --radius: 4px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-fast: 160ms;
+  --intro-distance: 8px;
+  --intro-time: 420ms;
+  --intro-step: 70ms;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

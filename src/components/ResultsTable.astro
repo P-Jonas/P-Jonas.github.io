@@ -1,0 +1,86 @@
+---
+import type { ResultsTableProps } from '../types/results-table';
+import PendingNote from './PendingNote.astro';
+
+type Props = ResultsTableProps;
+const {
+  caption,
+  methodHeading,
+  waitHeading,
+  rows,
+  scenario,
+  limitations,
+  pending,
+  unavailable,
+} = Astro.props;
+---
+
+<div class="comparison">
+  <table>
+    <caption>{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{methodHeading}</th>
+        <th scope="col">{waitHeading}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(({ strategy, minutes }) => (
+        <tr>
+          <th scope="row">{strategy}</th>
+          <td>
+            {minutes === null ? (
+              unavailable
+            ) : (
+              <span class="value">{minutes.toFixed(2)}</span>
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>{scenario}</p>
+  {limitations.map((note) => (
+    <p>{note}</p>
+  ))}
+  <PendingNote message={pending} />
+</div>
+
+<style>
+  .comparison {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  caption,
+  th,
+  td {
+    padding-block: var(--space-2);
+    text-align: start;
+  }
+
+  caption,
+  th {
+    font-weight: var(--weight-heading);
+  }
+
+  th,
+  td {
+    padding-inline-end: var(--space-3);
+    border-block-end: var(--rule-width) solid var(--rule);
+  }
+
+  .value {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  p:not(:first-child) {
+    color: var(--ink-muted);
+  }
+</style>

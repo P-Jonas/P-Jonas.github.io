@@ -1,0 +1,25 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['reading', 'prose', className]}>
+  <slot />
+</div>
+
+<style>
+  .prose > :global(* + *) {
+    margin-block-start: var(--space-4);
+  }
+
+  .prose > :global(h2:not(:first-child)) {
+    margin-block-start: var(--section-space);
+  }
+
+  .prose > :global(h3:not(:first-child)) {
+    margin-block-start: var(--space-8);
+  }
+</style>

@@ -1,0 +1,150 @@
+---
+import { site } from '../data/site';
+---
+
+<fieldset data-theme-picker>
+  <legend class="visually-hidden">{site.theme.label}</legend>
+  {site.theme.choices.map(({ id, label }) => (
+    <label title={label}>
+      <input
+        type="radio"
+        name="theme"
+        value={id}
+        checked={id === 'system'}
+        aria-label={label}
+      />
+      <span class="icon" aria-hidden="true">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          {id === 'light' && (
+            <>
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19" />
+            </>
+          )}
+          {id === 'dark' && (
+            <path d="M20.9 14.2A9 9 0 0 1 9.8 3.1 9 9 0 1 0 20.9 14.2Z" />
+          )}
+          {id === 'system' && (
+            <>
+              <rect x="3" y="4" width="18" height="13" rx="2" />
+              <path d="M12 17v4m-4 0h8" />
+            </>
+          )}
+        </svg>
+      </span>
+    </label>
+  ))}
+</fieldset>
+
+<script>
+  const picker = document.querySelector<HTMLFieldSetElement>(
+    '[data-theme-picker]',
+  );
+  const root = document.documentElement;
+
+  function sync() {
+    const radios =
+      picker?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? [];
+    for (const radio of radios)
+      radio.checked = radio.value === root.dataset.theme;
+  }
+
+  if (picker) {
+    sync();
+    picker.addEventListener('change', (event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || !input.checked) return;
+      root.setAttribute('data-theme-transition', '');
+      document.dispatchEvent(
+        new CustomEvent('portfolio:theme', { detail: input.value }),
+      );
+      try {
+        localStorage.setItem('pj-theme', input.value);
+      } catch {
+        // The selection still works on the current page.
+      }
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.key !== 'pj-theme' && event.key !== null) return;
+      document.dispatchEvent(
+        new CustomEvent('portfolio:theme', { detail: event.newValue }),
+      );
+      sync();
+    });
+  }
+</script>
+
+<style>
+  fieldset {
+    display: flex;
+    margin: 0;
+    padding: var(--space-1);
+    border: 1px solid var(--control);
+    border-radius: calc(2 * var(--radius));
+    background: var(--surface);
+  }
+
+  :global(html:not([data-theme])) fieldset {
+    visibility: hidden;
+  }
+
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .icon {
+    display: grid;
+    place-items: center;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    color: var(--ink-muted);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+  }
+
+  input:checked + .icon {
+    color: var(--accent);
+    background: var(--wash);
+    border-color: currentColor;
+  }
+
+  input:focus-visible + .icon {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  @media (hover: hover) {
+    label:hover .icon {
+      color: var(--accent);
+    }
+  }
+
+  @media (forced-colors: active) {
+    input:checked + .icon {
+      border-color: Highlight;
+    }
+    input:focus-visible + .icon {
+      outline-color: Highlight;
+    }
+  }
+</style>

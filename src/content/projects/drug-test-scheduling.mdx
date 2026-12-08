@@ -1,0 +1,104 @@
+---
+title: Optimized Drug Test Scheduling System Using Queue Simulation for ICCT Cainta Campus
+summary: We built the scheduling prototype as a collaborative academic thesis and compared three queue strategies in simulation.
+role: I developed and tested student registration, appointment booking, and staff queue workflows. I also ran and reviewed simulation comparisons.
+team: My teammates worked on the manuscript, the presentation, the appendices, and other research tasks.
+scope: Student registration, appointment booking and the staff queue.
+stack:
+  - React
+  - React Router
+  - JavaScript
+  - HTML
+  - CSS
+  - Node.js
+  - Express
+  - MySQL
+  - Axios
+  - Chart.js
+  - Git
+  - GitHub
+status: Student thesis prototype. Not deployed.
+dataNote: Simulation comparisons come from the submitted thesis manuscript. Any screenshots use synthetic data.
+limitations: Simulation results only. The optimized configuration assumed fewer no-shows and shorter service times.
+notice: Student thesis prototype. Not an official ICCT service.
+repoUrl: https://github.com/P-Jonas/dt-system-portfolio
+screenshotLabel: Synthetic data
+homeSummary:
+  role: I developed and tested three workflows on the thesis team and reviewed simulation comparisons.
+  stack: React, Node.js, Express and MySQL.
+  limitations: Simulation results. The optimized configuration assumed fewer no-shows and shorter service times.
+screenshots:
+  - image: ../../assets/thesis-admin-dashboard.webp
+    alt: Prototype admin dashboard showing booking totals, recent activity, and the distribution of booking statuses.
+    caption: The admin dashboard shown in Figure 4.1 of the thesis manuscript uses demo and test records.
+results:
+  caption: Mean projected wait by scheduling strategy
+  methodHeading: Strategy
+  waitHeading: Mean projected wait (minutes)
+  scenario: Table 4.3 of the manuscript summarizes nine saved comparisons. Each averages five runs per strategy with 100 students, a five-hour session, one service station, and a base no-show probability of one in ten.
+  limitations:
+    - These are simulation results, not measured campus outcomes.
+    - The optimized configuration assumed fewer no-shows and shorter service times, so the difference should not be credited to scheduling alone.
+    - Projected waits include service scheduled to begin after closing. The historical records lack complete configuration and version metadata.
+  unavailable: Unavailable
+  rows:
+    - strategy: Manual queue
+      minutes: 238.70
+    - strategy: Fixed capacity
+      minutes: 251.68
+    - strategy: Optimized dynamic
+      minutes: 224.33
+---
+
+import Figure from '../../components/Figure.astro';
+import ResultsTable from '../../components/ResultsTable.astro';
+
+## Problem and constraints
+
+Our team’s thesis examined how different scheduling strategies affected projected wait times for drug testing at ICCT Cainta Campus. We used queue simulation to compare the strategies.
+
+## What I built and tested
+
+I developed and tested student registration, appointment booking, and staff queue workflows. I also ran and reviewed comparisons of scheduling strategies.
+
+<p>I used {props.project.stack.join(', ')} in the prototype.</p>
+
+## How the system fits together
+
+The thesis documents a React interface for student, staff, and administrator workflows. A Node.js and Express server handles application requests and stores records in MySQL. A JavaScript discrete-event simulation compares scheduling strategies using configured assumptions.
+
+## Simulation comparison
+
+{props.project.results && <ResultsTable {...props.project.results} />}
+
+## Screenshots
+
+{props.project.screenshots.map((screenshot) => (
+
+  <Figure {...screenshot} syntheticLabel={props.project.screenshotLabel} />
+))}
+
+## How I tested it
+
+I ran the app and tested registration, appointment booking, and the staff queue.
+
+The manuscript reports 15 passing checks in the team’s local end-to-end test. They covered registration validation, booking and duplicate booking, staff queue transitions, booking history, and the response from all three simulation strategies.
+
+## How I used AI tools
+
+I used AI tools for debugging, code review, and test planning. I verified the changes by running the app and testing the workflows.
+
+<h2 id="limits-and-what-i-would-do-next">Limits and next steps</h2>
+
+The results came from the thesis simulation. The prototype is not deployed.
+
+The thesis recommends a follow-up simulation that holds attendance and service-time assumptions constant across strategies. That comparison would help isolate the effect of scheduling.
+
+## Source code
+
+<p>
+  <a tabindex="0" href={props.project.repoUrl} rel="noopener">
+    {'View the public source code on GitHub'}
+  </a>
+  {'.'}
+</p>

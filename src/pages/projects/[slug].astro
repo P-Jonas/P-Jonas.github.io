@@ -1,0 +1,99 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import PendingNote from '../../components/PendingNote.astro';
+import Prose from '../../components/Prose.astro';
+import SpecBlock from '../../components/SpecBlock.astro';
+import { site } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const project = entry.data;
+const { specification: labels } = site;
+const rows = [
+  { label: labels.role, value: project.role },
+  { label: labels.team, value: project.team },
+  { label: labels.scope, value: project.scope },
+  { label: labels.stack, value: project.stack.join(', ') },
+  { label: labels.status, value: project.status },
+  { label: labels.data, value: project.dataNote },
+];
+---
+
+<BaseLayout title={project.title} description={project.summary}>
+  <article>
+    <Prose>
+      <p class="case-nav">
+        <a tabindex="0" href="/#featured-project">
+          <span aria-hidden="true">← </span>
+          {site.index.items[0].nav}
+        </a>
+      </p>
+      <h1>{project.title}</h1>
+      <p class="summary">{project.summary}</p>
+      <p class="prototype-notice">{project.notice}</p>
+      <SpecBlock
+        rows={rows}
+        limits={project.limitations}
+        limitsLabel={labels.limits}
+      >
+        <div>
+          <dt>{labels.source}</dt>
+          <dd>
+            <a tabindex="0" href={project.repoUrl} rel="noopener">
+              {site.github.label}
+            </a>
+          </dd>
+        </div>
+      </SpecBlock>
+      <PendingNote message={project.pending.team} />
+      <div class="study-details">
+        <Prose>
+          <Content project={project} />
+        </Prose>
+      </div>
+    </Prose>
+  </article>
+</BaseLayout>
+
+<style>
+  .summary {
+    color: var(--ink-muted);
+    font-size: var(--type-subheading);
+  }
+
+  .prototype-notice {
+    font-weight: var(--weight-emphasis);
+    background: var(--wash);
+    border-inline-start: 2px solid var(--accent);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .case-nav {
+    font: var(--type-small) / var(--leading-body) var(--mono);
+  }
+
+  .study-details {
+    padding-block-start: calc(var(--section-space) - var(--space-4));
+  }
+
+  @media screen {
+    .study-details {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 72rem;
+    }
+  }
+</style>

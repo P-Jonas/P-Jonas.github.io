@@ -1,0 +1,32 @@
+---
+interface Props {
+  organization: string;
+  role: string;
+  contribution: string;
+  workshops: string;
+}
+
+const { organization, role, contribution, workshops } = Astro.props;
+---
+
+<div class="experience">
+  <h4>{organization}</h4>
+  <p class="role">{role}</p>
+  <p>
+    {contribution} {workshops}
+  </p>
+</div>
+
+<style>
+  h4 {
+    margin: 0;
+    font-size: var(--type-body);
+    font-weight: var(--weight-heading);
+  }
+
+  .role {
+    color: var(--ink-muted);
+    font: var(--type-small) / var(--leading-body) var(--mono);
+    margin-block: var(--space-1) var(--space-3);
+  }
+</style>

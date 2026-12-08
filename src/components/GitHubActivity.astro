@@ -1,0 +1,297 @@
+---
+import { readContributions } from '../data/contributions.mjs';
+import { site } from '../data/site';
+import SectionTitle from './SectionTitle.astro';
+
+const { activity, github } = site;
+const login = new URL(github.href).pathname.slice(1);
+const snapshot = await readContributions(login);
+const start = snapshot ? new Date(snapshot.from).getUTCDay() : 0;
+const weekCount = snapshot ? Math.ceil((start + snapshot.days.length) / 7) : 0;
+const monthFormat = new Intl.DateTimeFormat('en', {
+  month: 'short',
+  timeZone: 'UTC',
+});
+const dayFormat = new Intl.DateTimeFormat('en', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+const months =
+  snapshot?.days.flatMap(({ date }, index) => {
+    const column = Math.floor((start + index) / 7) + 1;
+    if (!date.endsWith('-01') || column > weekCount - 2) return [];
+    return [{ month: monthFormat.format(new Date(date)), column }];
+  }) ?? [];
+const days =
+  snapshot?.days.map(({ date, count, level }, index) => ({
+    date,
+    count,
+    level,
+    index,
+    label: `${dayFormat.format(new Date(date))}: ${count} ${count === 1 ? 'contribution' : 'contributions'}`,
+  })) ?? [];
+---
+
+<section
+  class="home-section"
+  id="github-activity"
+  aria-labelledby="activity-heading"
+>
+  <SectionTitle label={activity.heading} number="04" id="activity-heading" />
+  <div class="activity">
+    <div class="activity-header">
+      <p>
+        {snapshot
+          ? `${snapshot.total.toLocaleString('en')} GitHub contributions from ${dayFormat.format(new Date(snapshot.from))} to ${dayFormat.format(new Date(snapshot.through))}.`
+          : activity.unavailable}
+      </p>
+      <a
+        class="profile"
+        tabindex="0"
+        href={github.href}
+        rel="noopener"
+        aria-label={`${activity.profile} @${login}`}
+      >
+        @{login} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    {snapshot && (
+      <>
+        <div class="graph-scroll" data-graph-scroll>
+          <div
+            class="graph"
+            style={`--weeks:${weekCount}`}
+            data-contribution-grid
+            role="group"
+            aria-label={activity.calendar}
+            aria-describedby="activity-keys"
+          >
+            {months.map(({ month, column }) => (
+              <span
+                class="month"
+                aria-hidden="true"
+                style={`grid-column:${column} / span 3`}
+              >
+                {month}
+              </span>
+            ))}
+            {days.map(({ label, level, index }) => (
+              <button
+                type="button"
+                disabled
+                data-day={index}
+                data-level={level}
+                tabindex="-1"
+                title={label}
+                aria-label={label}
+                style={`grid-column:${Math.floor((start + index) / 7) + 1};grid-row:${((start + index) % 7) + 2}`}
+              ></button>
+            ))}
+          </div>
+        </div>
+        <div class="activity-meta">
+          <p>
+            {activity.updated}{' '}
+            <time datetime={snapshot.updatedAt}>
+              {dayFormat.format(new Date(snapshot.updatedAt))}
+            </time>
+            {snapshot.cached && <> ({activity.cached})</>}
+          </p>
+          <span class="legend">
+            {activity.less}{' '}
+            {[0, 1, 2, 3, 4].map((level) => (
+              <i data-level={level} aria-hidden="true"></i>
+            ))}{' '}
+            {activity.more}
+          </span>
+        </div>
+        <p class="graph-help" id="activity-keys">
+          {activity.weekHint} {activity.keyboardHint}
+        </p>
+        <p class="day-status" data-day-status role="status"></p>
+        <details>
+          <summary tabindex="0">{activity.daily}</summary>
+          <ul class="daily" role="list">
+            {days.map(({ label }) => (
+              <li>{label}</li>
+            ))}
+          </ul>
+        </details>
+      </>
+    )}
+  </div>
+</section>
+
+<script>
+  const grid = document.querySelector<HTMLElement>('[data-contribution-grid]');
+  const status = document.querySelector<HTMLElement>('[data-day-status]');
+  const cells = Array.from(
+    grid?.querySelectorAll<HTMLButtonElement>('[data-day]') ?? [],
+  );
+
+  if (grid && status && cells.length) {
+    const offsets = new Map([
+      ['ArrowUp', -1],
+      ['ArrowDown', 1],
+      ['ArrowLeft', -7],
+      ['ArrowRight', 7],
+    ]);
+    let active = cells[0];
+    for (const cell of cells) cell.disabled = false;
+    if (active) active.tabIndex = 0;
+    function select(cell: HTMLButtonElement) {
+      if (active) {
+        active.tabIndex = -1;
+        active.removeAttribute('data-selected');
+      }
+      active = cell;
+      cell.tabIndex = 0;
+      cell.setAttribute('data-selected', '');
+    }
+
+    grid.setAttribute('data-interactive', '');
+    grid.addEventListener('focusin', (event) => {
+      if (event.target instanceof HTMLButtonElement) select(event.target);
+    });
+    grid.addEventListener('click', (event) => {
+      if (!(event.target instanceof HTMLButtonElement)) return;
+      select(event.target);
+      status.textContent = event.target.getAttribute('aria-label') ?? '';
+    });
+    grid.addEventListener('keydown', (event) => {
+      if (!active) return;
+      const current = Number(active.dataset.day);
+      const offset = offsets.get(event.key);
+      const next =
+        event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? cells.length - 1
+            : offset === undefined
+              ? null
+              : current + offset;
+      if (next === null) return;
+      event.preventDefault();
+      cells[Math.max(0, Math.min(next, cells.length - 1))]?.focus();
+    });
+  }
+</script>
+
+<style>
+  .activity {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .activity-header,
+  .activity-meta,
+  .legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+  .activity-header p,
+  .activity-meta,
+  .graph-help,
+  .day-status {
+    color: var(--ink-muted);
+  }
+  .profile,
+  .activity-meta {
+    font: var(--type-small) / 1.5 var(--mono);
+  }
+  .legend {
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .graph-scroll {
+    overflow-x: auto;
+    padding: var(--space-2);
+  }
+  .graph {
+    --cell-min: 0.625rem;
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), minmax(var(--cell-min), 1fr));
+    min-inline-size: calc(var(--weeks) * (var(--cell-min) + 3px) - 3px);
+    grid-template-rows: auto repeat(7, auto);
+    gap: 3px;
+  }
+  .month {
+    grid-row: 1;
+    color: var(--ink-muted);
+    font: var(--type-label) / 1.5 var(--mono);
+  }
+  [data-day],
+  .legend i {
+    display: block;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: var(--level, var(--heat-0));
+  }
+  [data-day] {
+    aspect-ratio: 1;
+  }
+  .legend i {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
+  [data-interactive] [data-day] {
+    cursor: pointer;
+  }
+  [data-day]:is(:hover, [data-selected]) {
+    border-color: var(--ink);
+  }
+  [data-level='1'] {
+    --level: var(--heat-1);
+  }
+  [data-level='2'] {
+    --level: var(--heat-2);
+  }
+  [data-level='3'] {
+    --level: var(--heat-3);
+  }
+  [data-level='4'] {
+    --level: var(--heat-4);
+  }
+  .day-status:empty {
+    display: none;
+  }
+  .graph-help,
+  summary,
+  .daily {
+    font-size: var(--type-small);
+  }
+  summary {
+    inline-size: fit-content;
+    min-block-size: 1.5rem;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .daily {
+    padding-inline-start: var(--space-5);
+  }
+  @media (pointer: coarse) {
+    .graph {
+      --cell-min: 1.5rem;
+    }
+  }
+  @media (forced-colors: active) {
+    [data-day],
+    .legend i {
+      border-color: CanvasText;
+    }
+    [data-day][data-selected] {
+      border-color: Highlight;
+    }
+  }
+  @media print {
+    .graph-scroll,
+    .graph-help,
+    .activity-meta .legend,
+    details {
+      display: none;
+    }
+  }
+</style>
