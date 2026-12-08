@@ -22,10 +22,4 @@ jobs:
       - run: npm ci
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npx playwright install --with-deps
-      - run: npm run check
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm run build
-      - run: npm run check:privacy
-      - run: npm test
-      - run: npm run lhci
+      - run: npm run verify:release

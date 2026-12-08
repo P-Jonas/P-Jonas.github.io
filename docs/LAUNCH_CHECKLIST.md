@@ -26,7 +26,8 @@ The release check reports unresolved items by source file. Keep each marker unti
 - [x] Select **GitHub Actions** as the Pages source.
 - [x] Confirm **Enforce HTTPS** in the Pages settings.
 - [x] Confirm the `github-pages` environment allows `main` and requires no reviewer approval.
-- [ ] Confirm the deployment job and live smoke job pass. Open the live URL on a phone and laptop and verify the case study link, mail link, CV, and error page.
+- [x] Confirm the Pages deployment and hosted smoke jobs passed. [Launch workflow](https://github.com/P-Jonas/P-Jonas.github.io/actions/runs/48006276363)
+- [x] Verify the public home, case study, contact links, CV, theme controls, GitHub profile fallback, and custom 404 at mobile and desktop browser widths. Confirm that HTTP redirects to HTTPS. [Live portfolio](https://p-jonas.github.io/)
 
 ## Optional after launch
 

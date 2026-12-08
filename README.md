@@ -48,6 +48,8 @@ To enable the feed, add a repository Actions secret named `CONTRIBUTIONS_TOKEN` 
 
 ## Deploy and roll back
 
+The portfolio is served over HTTPS from the `main` branch through GitHub Pages. [Live portfolio](https://p-jonas.github.io/)
+
 Use the [launch checklist](docs/LAUNCH_CHECKLIST.md) to confirm the content, privacy, and GitHub settings. Review the local portfolio changes and run `npm run verify:release` before publishing. After publishing is approved, a push to `main` or a manual workflow run checks the release, uploads `dist/`, deploys to Pages, and checks the live URLs.
 
 To roll back a deployed change, revert its commit on `main` and push the revert. The workflow verifies and deploys the resulting build through the same gates. Review targets and acceptance results in the [phase report](docs/PHASE_REPORT.md).

@@ -33,9 +33,9 @@ const { label, items, home } = Astro.props;
 
   function syncCurrent() {
     const boundary = Math.ceil(window.innerHeight * readingLine);
-    const atEnd =
-      footer && footer.getBoundingClientRect().bottom <= window.innerHeight + 2;
-    const section = atEnd
+    const reachedFooter =
+      footer && footer.getBoundingClientRect().top <= window.innerHeight;
+    const section = reachedFooter
       ? sections.at(-1)
       : sections.findLast(
           (item) => item.getBoundingClientRect().top <= boundary,
@@ -63,11 +63,7 @@ const { label, items, home } = Astro.props;
     // The initial observer notification arrives after the browser lays out the page.
     const initialLayout = new IntersectionObserver(() => {
       initialLayout.disconnect();
-      if (footer)
-        new IntersectionObserver(syncCurrent, {
-          threshold: 1,
-          rootMargin: '0px 0px 2px 0px',
-        }).observe(footer);
+      if (footer) new IntersectionObserver(syncCurrent).observe(footer);
       window.addEventListener('resize', watchSections);
       watchSections();
     });

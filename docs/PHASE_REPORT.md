@@ -274,3 +274,20 @@ The revised build passed the standard Lighthouse batch. Accessibility, best prac
 | Case study | 94, 95, 97              |      94 |     95 |    699 ms |   0 |
 
 The final local `npm run verify:release` passed placeholders, type checks, linting, formatting, the production build, privacy, Lighthouse, 25 script tests, and 175 browser tests. The release changes contain layout and documentation updates. The approved CV, images, and thesis wording match the audited public snapshot.
+
+### Public launch
+
+On December 8, 2026, GitHub Actions verified production commit `0586ed6`, published it to GitHub Pages, and passed the live smoke job. The `github-pages` environment allows `main` and requires no manual reviewer. HTTPS is enforced. [Launch workflow](https://github.com/P-Jonas/P-Jonas.github.io/actions/runs/48006276363)
+
+An independent live smoke test confirmed the home, case-study, and error routes, canonical URLs, and same-origin resource loading. Checks at 360 and 1280 CSS px confirmed Contact navigation, the mail and LinkedIn links, the GitHub profile fallback, and the light, dark, and system theme controls. The live CV matched the approved PDF byte for byte. HTTP redirected to HTTPS. [Live portfolio](https://p-jonas.github.io/)
+
+The separate CI workflow twice found a Chromium 360 px failure in the Contact highlight. The section index now marks Contact current when the footer enters the viewport. The existing navigation test passed twice at each of the four widths in Chromium, Firefox, and WebKit, for 24 focused passes. Both hosted workflows use `npm run verify:release`, so they run the same mandatory checks in the same order. [Original CI run](https://github.com/P-Jonas/P-Jonas.github.io/actions/runs/48006276140)
+
+The first follow-up Lighthouse batch missed the home median and the case-study floor. The next batch used the same settings and passed both routes. Accessibility, best practices, and SEO scored 100 in every run of the passing batch. CLS was zero.
+
+| Page       | Mobile performance runs | Minimum | Median | Worst LCP |
+| ---------- | ----------------------- | ------: | -----: | --------: |
+| Home       | 96, 96, 92              |      92 |     96 |    784 ms |
+| Case study | 96, 97, 90              |      90 |     96 |    708 ms |
+
+The follow-up passed the full local `npm run verify:release`, including all 25 script tests, 175 browser tests, and the privacy audit.
