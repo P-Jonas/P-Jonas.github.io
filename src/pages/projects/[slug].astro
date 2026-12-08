@@ -90,10 +90,19 @@ const rows = [
     padding-block-start: calc(var(--section-space) - var(--space-4));
   }
 
+  .study-details :global(.study-notes) {
+    margin-block-start: var(--section-space);
+  }
+
   @media screen {
     .study-details {
       content-visibility: auto;
       contain-intrinsic-block-size: auto 72rem;
+    }
+
+    .study-details :global(.study-notes:not(:has(:target))) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 52rem;
     }
   }
 </style>

@@ -15,16 +15,17 @@ The release check reports unresolved items by source file. Keep each marker unti
 - [x] Owner approved the portfolio wording, including the team attribution, prototype status, and simulation wording.
 - [x] Review the built pages and confirm the public links and approved assets. The local Pages smoke check passed.
 - [x] Owner approved revised mobile performance criteria. Each page needs a minimum of 90 on every run and a median of at least 95 across three runs. All other release gates retain their existing requirements.
-- [x] Pass `npm run verify:release` under the approved criteria. Both pages scored 96 or higher in every mobile run, with a median of 100. [Launch verification](PHASE_REPORT.md#phase-12--official-launch)
+- [x] Verify the approved Lighthouse criteria. The latest home batch scored 97, 93, and 97. The latest case-study batch scored 94, 95, and 97. [Launch verification](PHASE_REPORT.md#phase-12--official-launch)
+- [x] Pass `npm run verify:release` on the final production snapshot. All 25 script tests and 175 browser tests passed.
 
 ## GitHub settings and release
 
 - [x] Check tracked planning documents for private contact details and review the local Git author and committer email metadata.
 - [x] Approve public launch once the release gate and privacy audit pass.
-- [ ] Create or confirm the public user Pages repository named `P-Jonas.github.io` and publish the verified production branch as `main`.
-- [ ] In **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source.
-- [ ] In **Settings → Pages**, enable **Enforce HTTPS** once available.
-- [ ] If **Settings → Environments → github-pages** has reviewer or branch protections, allow the approved `main` deployment or approve its run there.
+- [x] Create the public user Pages repository and push the audited production snapshot as `main`. [Portfolio repository](https://github.com/P-Jonas/P-Jonas.github.io)
+- [x] Select **GitHub Actions** as the Pages source.
+- [x] Confirm **Enforce HTTPS** in the Pages settings.
+- [x] Confirm the `github-pages` environment allows `main` and requires no reviewer approval.
 - [ ] Confirm the deployment job and live smoke job pass. Open the live URL on a phone and laptop and verify the case study link, mail link, CV, and error page.
 
 ## Optional after launch

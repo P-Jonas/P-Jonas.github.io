@@ -51,6 +51,7 @@ results:
 ---
 
 import Figure from '../../components/Figure.astro';
+import Prose from '../../components/Prose.astro';
 import ResultsTable from '../../components/ResultsTable.astro';
 
 ## Problem and constraints
@@ -78,6 +79,8 @@ The thesis documents a React interface for student, staff, and administrator wor
   <Figure {...screenshot} syntheticLabel={props.project.screenshotLabel} />
 ))}
 
+<Prose class="study-notes">
+
 ## How I tested it
 
 I ran the app and tested registration, appointment booking, and the staff queue.
@@ -102,3 +105,5 @@ The thesis recommends a follow-up simulation that holds attendance and service-t
   </a>
   {'.'}
 </p>
+
+</Prose>

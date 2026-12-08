@@ -33,7 +33,7 @@ const days =
 ---
 
 <section
-  class="home-section"
+  class:list={['home-section', { 'populated-calendar': snapshot }]}
   id="github-activity"
   aria-labelledby="activity-heading"
 >
@@ -178,6 +178,13 @@ const days =
 </script>
 
 <style>
+  @media screen {
+    .populated-calendar {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 12rem;
+    }
+  }
+
   .activity {
     display: grid;
     gap: var(--space-3);

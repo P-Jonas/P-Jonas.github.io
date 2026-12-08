@@ -246,3 +246,31 @@ The first completed run under the revised policy passed all 25 script tests and 
 | Case study | 100, 96, 100            |      96 |    100 |    653 ms |   0 |
 
 All six final runs scored 100 for accessibility, best practices, and SEO. The public history starts with the audited snapshot. Private planning history and ignored files stay local.
+
+### Hosted launch attempts
+
+The audited public snapshot was pushed as `main` to the owner’s Pages repository. GitHub confirmed the Actions publishing source and HTTPS enforcement. The first hosted attempt stopped on an 89 home performance run. The second passed Lighthouse and stopped on the WebKit 360 px Contact highlight assertion. The homepage now lays out Contact and the GitHub profile fallback at their actual heights so a scroll to the bottom reaches the final section. Skills and the optional populated calendar retain deferred rendering. The existing browser assertion and release checks remain in place. [Hosted run](https://github.com/P-Jonas/P-Jonas.github.io/actions/runs/47972024338)
+
+The existing 360 px WebKit navigation test passed three consecutive local runs after the fix. Two full local attempts then stopped on case-study medians of 93 and 91. All six case-study LCP values were 710 ms or less with zero CLS, while Total Blocking Time ranged from about 224 to 432 ms. A Lighthouse diagnostic trace showed two initial layouts, with the second processing 91 dirty layout objects after the browser started laying out the lower sections.
+
+An initial change deferred the lower case-study sections as a group beginning with the simulation comparison. A comparison trace showed 79 dirty objects in the second layout and Total Blocking Time of 51 ms, down from 398 ms in the diagnostic baseline. These individual traces locate the rendering work. The release gate still uses its three standard runs per page.
+
+The rendered text and positions matched the approved case study in Chromium and WebKit at 360, 768, 1280, and 1536 CSS px with the site fonts loaded. The first trial passed Lighthouse using the unchanged release settings.
+
+| Page       | Mobile performance runs | Minimum | Median | Worst LCP | CLS |
+| ---------- | ----------------------- | ------: | -----: | --------: | --: |
+| Home       | 96, 98, 99              |      96 |     98 |    760 ms |   0 |
+| Case study | 96, 98, 98              |      96 |     98 |    692 ms |   0 |
+
+All six runs scored 100 for accessibility, best practices, and SEO. The browser suite caught a WebKit regression when jumping directly to the dashboard while its container was skipped. The revised implementation begins the deferred group after the screenshot and renders a group immediately when a link opens one of its headings. The content remains in the static document.
+
+The existing dashboard and accessibility test passed at all four WebKit widths after the revision. Direct links to the screenshot, testing, limitations, and source headings reached their targets in Chromium and WebKit at 360 CSS px with JavaScript disabled.
+
+The revised build passed the standard Lighthouse batch. Accessibility, best practices, and SEO scored 100 on every run.
+
+| Page       | Mobile performance runs | Minimum | Median | Worst LCP | CLS |
+| ---------- | ----------------------- | ------: | -----: | --------: | --: |
+| Home       | 97, 93, 97              |      93 |     97 |    721 ms |   0 |
+| Case study | 94, 95, 97              |      94 |     95 |    699 ms |   0 |
+
+The final local `npm run verify:release` passed placeholders, type checks, linting, formatting, the production build, privacy, Lighthouse, 25 script tests, and 175 browser tests. The release changes contain layout and documentation updates. The approved CV, images, and thesis wording match the audited public snapshot.
